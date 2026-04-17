@@ -1,0 +1,61 @@
+{
+  "name": "@suprsend/expo",
+  "version": "0.1.0",
+  "description": "SuprSend SDK for Expo / React Native — inbox feed + Expo push notifications",
+  "author": "SuprSend Developers",
+  "license": "MIT",
+  "main": "dist/cjs/index.js",
+  "module": "dist/esm/index.mjs",
+  "types": "dist/types/index.d.ts",
+  "typings": "dist/types/index.d.ts",
+  "react-native": "./src/index.ts",
+  "exports": {
+    ".": {
+      "require": "./dist/cjs/index.js",
+      "types": "./dist/types/index.d.ts",
+      "react-native": "./src/index.ts",
+      "default": "./dist/esm/index.mjs"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md"
+  ],
+  "scripts": {
+    "clean": "rimraf dist",
+    "build": "yarn clean && yarn build:esm && yarn build:cjs && yarn build:types",
+    "build:esm": "BUILD_TARGET=esm tsc -p tsconfig.build.json --module esnext --outDir dist/esm",
+    "build:cjs": "BUILD_TARGET=cjs tsc -p tsconfig.build.cjs.json --outDir dist/cjs",
+    "build:types": "tsc -p tsconfig.build.json --declaration --emitDeclarationOnly --outDir dist/types",
+    "type:check": "tsc --noEmit",
+    "lint": "eslint . --ext ts,tsx"
+  },
+  "peerDependencies": {
+    "@suprsend/react-core": ">=1.0.0",
+    "@suprsend/web-sdk": ">=4.0.0",
+    "expo": "*",
+    "expo-constants": "*",
+    "expo-device": "*",
+    "expo-notifications": "*",
+    "expo-secure-store": "*",
+    "react": ">=16.8.0",
+    "react-native": "*"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@suprsend/react-core": ">=1.0.0",
+    "@suprsend/web-sdk": ">=4.0.0",
+    "@types/react": "^18.3.12",
+    "@types/react-native": "^0.73.0",
+    "expo": "*",
+    "expo-constants": "*",
+    "expo-device": "*",
+    "expo-notifications": "*",
+    "expo-secure-store": "*",
+    "react": ">=16.8.0",
+    "react-native": "*",
+    "rimraf": "^6.0.1",
+    "typescript": "~5.6.2"
+  }
+}
