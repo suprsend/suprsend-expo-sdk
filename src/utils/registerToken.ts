@@ -1,41 +1,8 @@
-/**
- * Register a native FCM/APNs token (or Expo token) with SuprSend as a
- * user channel.
- *
- * Why we reach past `client.user.append(...)`:
- * The web SDK's public `user.append()` strips reserved keys (anything
- * starting with `$`), so `{ $androidpush: token }` would be silently
- * dropped. The SDK has an internal `appendInternal` that bypasses this
- * but it's private. What IS public is `client.eventApi(payload)`, which
- * accepts any well-formed event — including the exact `$append` wire
- * format that `addWebPush` builds internally. So we emit the same shape.
- *
- * Payload shape (verified against web-sdk's addWebPush):
- *   {
- *     event: '$append',
- *     $insert_id: <uuid>,
- *     $time: <epoch ms>,
- *     distinct_id: <current user>,
- *     properties: {
- *       $androidpush: <token>,       // or $iospush, or $expo_push
- *       $id_provider: 'fcm',          // or 'apns' or 'expo'
- *       $device_id: <persisted uuid>,
- *     }
- *   }
- */
+// Register a native FCM/APNs token (or Expo token) with SuprSend as a user channel.
 
-import type { SuprSend } from "@suprsend/web-sdk";
+import type { SuprSend } from "@suprsend/react-core";
 
-import type { PushProviderMode } from "./utils";
-
-// Minimal shape for the ApiResponse return type — we don't import it
-// from web-sdk to keep this file independent of version drift.
-interface ApiResponse {
-  status: "success" | "error";
-  body?: unknown;
-  statusCode?: number;
-  error?: { type?: string; message?: string };
-}
+import type { PushEventApiResponse, RegisterTokenInput } from "../types";
 
 function uuid(): string {
   const bytes = new Uint8Array(16);
@@ -49,14 +16,6 @@ function uuid(): string {
   return `${hex.slice(0, 4).join("")}-${hex.slice(4, 6).join("")}-${hex
     .slice(6, 8)
     .join("")}-${hex.slice(8, 10).join("")}-${hex.slice(10, 16).join("")}`;
-}
-
-export interface RegisterTokenInput {
-  mode: PushProviderMode;
-  /** For native mode: 'apns' | 'fcm'. Ignored for Expo mode. */
-  provider?: "apns" | "fcm";
-  token: string;
-  deviceId: string;
 }
 
 function buildChannelPayload(input: RegisterTokenInput) {
@@ -95,7 +54,7 @@ function buildChannelPayload(input: RegisterTokenInput) {
 export async function registerTokenWithSuprSend(
   client: SuprSend,
   input: RegisterTokenInput,
-): Promise<ApiResponse> {
+): Promise<PushEventApiResponse> {
   if (!client.isIdentified()) {
     return {
       status: "error",
@@ -107,15 +66,14 @@ export async function registerTokenWithSuprSend(
     };
   }
 
-  const properties = buildChannelPayload(input);
+  const channel = buildChannelPayload(input);
 
   return client.eventApi({
-    event: "$append",
+    distinct_id: client.distinctId,
     $insert_id: uuid(),
     $time: Date.now(),
-    distinct_id: client.distinctId,
-    properties,
-  }) as Promise<ApiResponse>;
+    $append: channel,
+  }) as Promise<PushEventApiResponse>;
 }
 
 /**
@@ -125,7 +83,7 @@ export async function registerTokenWithSuprSend(
 export async function unregisterTokenWithSuprSend(
   client: SuprSend,
   input: RegisterTokenInput,
-): Promise<ApiResponse> {
+): Promise<PushEventApiResponse> {
   if (!client.isIdentified()) {
     return {
       status: "error",
@@ -136,13 +94,12 @@ export async function unregisterTokenWithSuprSend(
     };
   }
 
-  const properties = buildChannelPayload(input);
+  const channel = buildChannelPayload(input);
 
   return client.eventApi({
-    event: "$remove",
+    distinct_id: client.distinctId,
     $insert_id: uuid(),
     $time: Date.now(),
-    distinct_id: client.distinctId,
-    properties,
-  }) as Promise<ApiResponse>;
+    $remove: channel,
+  }) as Promise<PushEventApiResponse>;
 }

@@ -1,28 +1,11 @@
-export { SuprSendNativePushProvider } from './SuprSendNativePushProvider';
-export { SuprSendExpoPushProvider } from './SuprSendExpoPushProvider';
+export * from "@suprsend/react-core";
 
-export { useSuprSendNotification } from './useSuprSendNotification';
-export { useSuprSendPushStatus } from './useSuprSendPushStatus';
-export { useSuprSendPushActions } from './useSuprSendPushActions';
+export * from "./types";
 
-export type {
-  SuprSendNativePushProviderProps,
-  SuprSendExpoPushProviderProps,
-  SuprSendPushStatus,
-  SuprSendPushActions,
-  PushRegistrationStatus,
-  UseSuprSendNotificationOptions,
-} from './types';
+export { SuprSendNativePushProvider } from "./contexts/SuprSendNativePushProvider";
+export { SuprSendExpoPushProvider } from "./contexts/SuprSendExpoPushProvider";
 
-export type {
-  Notification,
-  NotificationRequest,
-  NotificationResponse,
-  NotificationBehavior,
-  ExpoNotificationsModule,
-} from './getNotificationsModule';
-
-export type { PushPermissionStatus } from './utils';
+export { useSuprSendPushNotifications } from "./hooks/useSuprSendPushNotifications";
 
 export {
   DEFAULT_NOTIFICATION_BEHAVIOR,
@@ -34,11 +17,11 @@ export {
   isSuprSendNotification,
   requestPushPermission,
   setupDefaultAndroidChannel,
-} from './utils';
+} from "./utils/pushUtils";
 
 export {
   registerTokenWithSuprSend,
   unregisterTokenWithSuprSend,
-} from './registerToken';
+} from "./utils/registerToken";
 
-export { getPersistedDeviceId, clearPersistedDeviceId } from './deviceId';
+export { getPersistedDeviceId, clearPersistedDeviceId } from "./utils/deviceId";

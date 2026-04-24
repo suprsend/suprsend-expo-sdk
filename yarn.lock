@@ -1988,13 +1988,6 @@ expo-constants@*, expo-constants@~55.0.14:
     "@expo/config" "~55.0.15"
     "@expo/env" "~2.1.1"
 
-expo-device@*:
-  version "55.0.15"
-  resolved "https://registry.yarnpkg.com/expo-device/-/expo-device-55.0.15.tgz#a95008840c183b9bd6d74b40c3d10d8706baa8ca"
-  integrity sha512-vXy4U/IeYI+zHGG45Ap6J7EuyQmkstyo8I+/5YGr5q2zmqLBo6SWE62wii8i9hLHheHn6AtF9UPrSWAREJrE8A==
-  dependencies:
-    ua-parser-js "^0.7.33"
-
 expo-file-system@~55.0.16:
   version "55.0.16"
   resolved "https://registry.yarnpkg.com/expo-file-system/-/expo-file-system-55.0.16.tgz#a4e766ef9ac0d3c4e1bf24165eb78040dd3ac7f7"
@@ -3763,11 +3756,6 @@ typescript@~5.6.2:
   version "5.6.3"
   resolved "https://registry.yarnpkg.com/typescript/-/typescript-5.6.3.tgz#5f3449e31c9d94febb17de03cc081dd56d81db5b"
   integrity sha512-hjcS1mhfuyi4WW8IWtjP7brDrG2cuDZukyrYrSauoXGNgx0S7zceP07adYkJycEr56BOUTNPzbInooiN3fn1qw==
-
-ua-parser-js@^0.7.33:
-  version "0.7.41"
-  resolved "https://registry.yarnpkg.com/ua-parser-js/-/ua-parser-js-0.7.41.tgz#9f6dee58c389e8afababa62a4a2dc22edb69a452"
-  integrity sha512-O3oYyCMPYgNNHuO7Jjk3uacJWZF8loBgwrfd/5LE/HyZ3lUIOdniQ7DNXJcIgZbwioZxk0fLfI4EVnetdiX5jg==
 
 undici-types@~7.19.0:
   version "7.19.2"

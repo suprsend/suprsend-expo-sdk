@@ -2,21 +2,11 @@
 
 SuprSend SDK for Expo and React Native — combines the headless inbox feed from [`@suprsend/react-core`](https://github.com/suprsend/suprsend-react-core) with native push notifications (FCM + APNs) via [`expo-notifications`](https://docs.expo.dev/versions/latest/sdk/notifications/).
 
-Structured around three providers: one for auth, one for the feed, one for push. The push provider comes in two variants — pick the one that matches your SuprSend vendor configuration.
-
-## What you get
-
-- Everything from `@suprsend/react-core` re-exported (`SuprSendProvider`, `SuprSendFeedProvider`, `useSuprSendClient`, `useFeedData`, etc.)
-- Two push providers — `SuprSendNativePushProvider` (FCM + APNs, recommended) and `SuprSendExpoPushProvider` (Expo push service)
-- Three focused hooks — `useSuprSendPushStatus`, `useSuprSendPushActions`, `useSuprSendNotification`
-- Persistent device ID via `expo-secure-store` (fixes the web-sdk's in-memory-only device ID on RN)
-- Graceful degradation on Android Expo Go (SDK 53+): the inbox feed keeps working, push logs a warning instead of crashing
-
 ## Install
 
 ```bash
-npx expo install @suprsend/expo @suprsend/react-core @suprsend/web-sdk \
-  expo-notifications expo-device expo-constants expo-secure-store
+npx expo install @suprsend/expo \
+  expo-notifications expo-constants expo-secure-store
 ```
 
 ## Configure
@@ -44,13 +34,9 @@ npx expo install @suprsend/expo @suprsend/react-core @suprsend/web-sdk \
 }
 ```
 
-Get your EAS project ID via `eas init` if you don't have one — `getExpoPushTokenAsync` requires it.
-
 **iOS**: add the APNs entitlement (either via `expo-notifications` config plugin or manually). Configure an APNs key in the SuprSend dashboard under your iOS push vendor.
 
 **Android**: drop your `google-services.json` into the project root. Configure FCM server credentials in the SuprSend dashboard under your Android push vendor.
-
-Push does not work in simulators/emulators — use a physical device.
 
 ## Basic usage
 
@@ -85,7 +71,7 @@ That's the whole integration. `SuprSendNativePushProvider` waits for the user to
 - **`SuprSendNativePushProvider`** — registers the raw FCM/APNs token, delivered directly by the vendor. Matches SuprSend's native Android/iOS SDKs. Use this for production.
 - **`SuprSendExpoPushProvider`** — registers an Expo push token, delivered via Expo's push service. Only use this if your SuprSend workspace has the matching Expo push vendor configured.
 
-The two providers share all other props and all three hooks — swap the component and nothing else changes.
+The two providers share the same props and hook — swap the component and nothing else changes.
 
 ## Reading the feed (headless)
 
@@ -115,48 +101,40 @@ function Inbox() {
 
 ## Handling taps and foreground notifications
 
-`useSuprSendNotification` is declarative — pass handlers, the hook manages subscription/cleanup for you:
+`useSuprSendPushNotifications` returns `onPushNotificationReceived` / `onPushNotificationTapped` subscribers. Each takes a handler and returns an unsubscribe function — drop them straight into `useEffect`.
 
 ```tsx
-import { useSuprSendNotification } from "@suprsend/expo";
+import { useEffect } from "react";
+import { useSuprSendPushNotifications } from "@suprsend/expo";
 import { useNavigation } from "@react-navigation/native";
 
 function PushListeners() {
   const navigation = useNavigation();
+  const { onPushNotificationReceived, onPushNotificationTapped } =
+    useSuprSendPushNotifications();
 
-  useSuprSendNotification({
-    onTapped: (response) => {
-      const data = response.notification.request.content.data;
-      if (data?.deeplink) navigation.navigate(data.deeplink as string);
-    },
-    onReceived: (notification) => {
-      console.log("foreground push:", notification.request.content.title);
-    },
-  });
+  useEffect(
+    () =>
+      onPushNotificationTapped((response) => {
+        const data = response.notification.request.content.data;
+        if (data?.deeplink) navigation.navigate(data.deeplink as string);
+      }),
+    [onPushNotificationTapped, navigation]
+  );
+
+  useEffect(
+    () =>
+      onPushNotificationReceived((notification) => {
+        console.log("foreground push:", notification.request.content.title);
+      }),
+    [onPushNotificationReceived]
+  );
 
   return null;
 }
 ```
 
-Multiple components can call `useSuprSendNotification` independently — each gets every notification, and unmounting a component cleanly removes its handlers.
-
-## Reading registration state
-
-`useSuprSendPushStatus` returns the live snapshot:
-
-```tsx
-import { useSuprSendPushStatus } from "@suprsend/expo";
-
-function PushDiagnostics() {
-  const { status, token, tokenProvider, error } = useSuprSendPushStatus();
-  if (status === "registering") return <Spinner />;
-  if (status === "error") return <Text>Push failed: {error?.message}</Text>;
-  if (status === "registered") return <Text>Registered ({tokenProvider})</Text>;
-  return null;
-}
-```
-
-Status values: `"idle" | "registering" | "registered" | "error"`.
+Multiple components can subscribe independently — each gets every notification, and unmounting cleanly removes handlers.
 
 ## Custom foreground behavior
 
@@ -179,7 +157,7 @@ By default, foreground notifications show a banner, play sound, and update the b
 
 ## Manual registration
 
-Disable auto-registration and call `register()` yourself — e.g. after an onboarding screen:
+Disable auto-registration and call `registerPushNotification()` yourself — e.g. after an onboarding screen:
 
 ```tsx
 <SuprSendNativePushProvider autoRegister={false}>
@@ -188,16 +166,14 @@ Disable auto-registration and call `register()` yourself — e.g. after an onboa
 ```
 
 ```tsx
-import { useSuprSendPushActions, useSuprSendPushStatus } from "@suprsend/expo";
+import { useSuprSendPushNotifications } from "@suprsend/expo";
 
 function EnableNotificationsButton() {
-  const { register } = useSuprSendPushActions();
-  const { token, status } = useSuprSendPushStatus();
+  const { registerPushNotification } = useSuprSendPushNotifications();
   return (
     <Button
-      title={token ? "Notifications enabled ✓" : "Enable notifications"}
-      onPress={() => register()}
-      disabled={!!token || status === "registering"}
+      title="Enable notifications"
+      onPress={() => registerPushNotification()}
     />
   );
 }
@@ -208,14 +184,14 @@ function EnableNotificationsButton() {
 Unregister the token before resetting the client, otherwise SuprSend will keep sending pushes to the device:
 
 ```tsx
-import { useSuprSendClient, useSuprSendPushActions } from "@suprsend/expo";
+import { useSuprSendClient, useSuprSendPushNotifications } from "@suprsend/expo";
 
 function useLogout() {
   const client = useSuprSendClient();
-  const { unregister } = useSuprSendPushActions();
+  const { unregisterPushNotification } = useSuprSendPushNotifications();
 
   return async () => {
-    await unregister();
+    await unregisterPushNotification();
     await client.reset();
     // ... your app-level logout
   };
@@ -231,40 +207,13 @@ interface SuprSendNativePushProviderProps | SuprSendExpoPushProviderProps {
   autoRegister?: boolean;                         // default: true
   customNotificationHandler?: (n) => NotificationBehavior | Promise<...>;
   setupAndroidNotificationChannel?: () => Promise<void>;
-  trackEngagement?: boolean;                      // default: true
 }
 
-// Hooks
-useSuprSendPushStatus(): {
-  token: string | null;
-  tokenProvider: "apns" | "fcm" | "expo" | null;
-  deviceId: string | null;
-  status: "idle" | "registering" | "registered" | "error";
-  error: Error | null;
+// Hook
+useSuprSendPushNotifications(): {
+  registerPushNotification: () => Promise<string | null>;
+  unregisterPushNotification: () => Promise<void>;
+  onPushNotificationReceived: (handler: (notification) => void) => () => void;
+  onPushNotificationTapped:   (handler: (response) => void) => () => void;
 };
-
-useSuprSendPushActions(): {
-  register: () => Promise<string | null>;
-  unregister: () => Promise<void>;
-};
-
-useSuprSendNotification({
-  onReceived?: (notification) => void;
-  onTapped?:   (response) => void;
-}): void;
 ```
-
-## ⚠ Before going to production
-
-Two implementation choices to verify against your SuprSend workspace — the web SDK's public source only confirms the web push channel shape, so these were inferred:
-
-1. **Engagement event names.** This SDK fires `$notification_delivered` and `$notification_clicked` via `client.track()` when a SuprSend push is received or tapped in the foreground. If SuprSend has canonical event names for push engagement (shown in your dashboard's message analytics), use those instead by passing `trackEngagement={false}` and calling `client.track()` yourself inside `useSuprSendNotification`.
-
-2. **Expo push channel key.** For `SuprSendExpoPushProvider`, the token is registered under the user-channel key `$expo_push` with `$id_provider: "expo"`. The `$iospush` / `$androidpush` / `$id_provider: "fcm" | "apns"` keys used by `SuprSendNativePushProvider` are confirmed against `@suprsend/web-sdk` and SuprSend's native SDK docs. If you need a different Expo key, prefer `SuprSendNativePushProvider` or modify `registerToken.ts`.
-
-## Related
-
-- [`@suprsend/react-core`](https://github.com/suprsend/suprsend-react-core) — the base this wraps
-- [`@suprsend/web-sdk`](https://github.com/suprsend/suprsend-web-sdk) — underlying client
-- [SuprSend docs](https://docs.suprsend.com/)
-- [Expo notifications docs](https://docs.expo.dev/versions/latest/sdk/notifications/)
