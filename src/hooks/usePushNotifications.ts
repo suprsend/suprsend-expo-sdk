@@ -1,12 +1,14 @@
 import { useMemo } from "react";
-import { useSuprSendPushContext } from "../contexts/pushContext";
+
 import type { SuprSendPushNotifications } from "../types";
+import { useSuprSendPushContext } from "./usePushContext";
 
 export function useSuprSendPushNotifications(): SuprSendPushNotifications {
-  const ctx = useSuprSendPushContext("useSuprSendPushNotifications");
+  const ctx = useSuprSendPushContext();
+
   return useMemo(
     () => ({
-      registerPushNotification: ctx.register,
+      registerPushNotification: () => ctx.register({ force: true }),
       unregisterPushNotification: ctx.unregister,
       onPushNotificationReceived: ctx.subscribeReceived,
       onPushNotificationTapped: ctx.subscribeTapped,

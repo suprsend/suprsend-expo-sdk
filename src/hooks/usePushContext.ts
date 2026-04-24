@@ -6,13 +6,11 @@ export const SuprSendPushContext = createContext<
   SuprSendPushContextValue | undefined
 >(undefined);
 
-export function useSuprSendPushContext(
-  hookName: string,
-): SuprSendPushContextValue {
+export function useSuprSendPushContext(): SuprSendPushContextValue {
   const ctx = useContext(SuprSendPushContext);
   if (!ctx) {
     throw new Error(
-      `[SuprSend] ${hookName} must be used inside <SuprSendNativePushProvider> or <SuprSendExpoPushProvider>.`,
+      "[SuprSend] useSuprSendPushNotifications must be used inside <SuprSendPushProvider>.",
     );
   }
   return ctx;

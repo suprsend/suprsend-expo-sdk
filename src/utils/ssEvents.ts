@@ -1,36 +1,18 @@
-// Register a native FCM/APNs token (or Expo token) with SuprSend as a user channel.
+// All events sent to SuprSend live here: push-token register/unregister and
+// notification engagement tracking.
 
 import type { SuprSend } from "@suprsend/react-core";
 
-import type { PushEventApiResponse, RegisterTokenInput } from "../types";
+import type {
+  Notification,
+  PushChannelPayload,
+  PushEventApiResponse,
+  RegisterTokenInput,
+} from "../types";
+import { getSuprSendNotificationId, isSuprSendNotification, uuidv4 } from ".";
 
-function uuid(): string {
-  const bytes = new Uint8Array(16);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const g: any = (globalThis as any).crypto;
-  if (g?.getRandomValues) g.getRandomValues(bytes);
-  else for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0"));
-  return `${hex.slice(0, 4).join("")}-${hex.slice(4, 6).join("")}-${hex
-    .slice(6, 8)
-    .join("")}-${hex.slice(8, 10).join("")}-${hex.slice(10, 16).join("")}`;
-}
-
-function buildChannelPayload(input: RegisterTokenInput) {
-  const { mode, provider, token, deviceId } = input;
-
-  if (mode === "expo") {
-    // SuprSend's Expo channel key — matches the convention they use for
-    // native channels ($iospush/$androidpush). Consumers with a different
-    // dashboard configuration can override `pushKey` on the provider.
-    return {
-      $expo_push: token,
-      $id_provider: "expo",
-      $device_id: deviceId,
-    };
-  }
+function buildChannelPayload(input: RegisterTokenInput): PushChannelPayload {
+  const { provider, token, deviceId } = input;
 
   if (provider === "apns") {
     return {
@@ -70,7 +52,7 @@ export async function registerTokenWithSuprSend(
 
   return client.eventApi({
     distinct_id: client.distinctId,
-    $insert_id: uuid(),
+    $insert_id: uuidv4(),
     $time: Date.now(),
     $append: channel,
   }) as Promise<PushEventApiResponse>;
@@ -98,8 +80,26 @@ export async function unregisterTokenWithSuprSend(
 
   return client.eventApi({
     distinct_id: client.distinctId,
-    $insert_id: uuid(),
+    $insert_id: uuidv4(),
     $time: Date.now(),
     $remove: channel,
   }) as Promise<PushEventApiResponse>;
+}
+
+export async function trackEngagementSafe(
+  client: SuprSend,
+  notification: Notification,
+  event: "$notification_delivered" | "$notification_clicked",
+): Promise<void> {
+  try {
+    if (!isSuprSendNotification(notification)) return;
+    const nId = getSuprSendNotificationId(notification);
+    await client.track(event, {
+      notification_id: nId,
+      channel: "push",
+    });
+  } catch (err) {
+    // Non-fatal — analytics must not break notification handling.
+    console.warn("[SuprSend] Engagement tracking failed:", err);
+  }
 }

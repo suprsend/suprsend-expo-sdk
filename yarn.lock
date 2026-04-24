@@ -1980,7 +1980,7 @@ expo-asset@~55.0.15:
     "@expo/image-utils" "^0.8.13"
     expo-constants "~55.0.14"
 
-expo-constants@*, expo-constants@~55.0.14:
+expo-constants@~55.0.14:
   version "55.0.14"
   resolved "https://registry.yarnpkg.com/expo-constants/-/expo-constants-55.0.14.tgz#5059aa518a02b6ff405da7d59ed568a501cf7fb3"
   integrity sha512-l23QVQCYBPKT5zbxxZdJeuhiunadvWdjcQ9+GC8h+02jCoLmWRk20064nCINnQTP3Hf+uLPteUiwYrJd0e446w==

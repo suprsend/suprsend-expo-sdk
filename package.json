@@ -1,7 +1,7 @@
 {
   "name": "@suprsend/expo",
   "version": "0.1.0",
-  "description": "SuprSend SDK for Expo / React Native — inbox feed + Expo push notifications",
+  "description": "SuprSend SDK for Expo / React Native — inbox feed + native FCM/APNs push notifications",
   "author": "SuprSend Developers",
   "license": "MIT",
   "main": "dist/cjs/index.js",
@@ -34,7 +34,6 @@
   },
   "peerDependencies": {
     "expo": "*",
-    "expo-constants": "*",
     "expo-notifications": "*",
     "expo-secure-store": "*",
     "react": ">=16.8.0",
@@ -48,7 +47,6 @@
     "@types/react": "^18.3.12",
     "@types/react-native": "^0.73.0",
     "expo": "*",
-    "expo-constants": "*",
     "expo-notifications": "*",
     "expo-secure-store": "*",
     "react": ">=16.8.0",
