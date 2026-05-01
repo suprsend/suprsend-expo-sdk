@@ -95,79 +95,21 @@ export interface RegisterForPushNotificationsOptions {
   setupAndroidChannel?: () => Promise<void>;
 }
 
-// ---------------------------------------------------------------------------
-// Push provider props
-// ---------------------------------------------------------------------------
-
-/**
- * Props for the native (FCM on Android, APNs on iOS) push provider.
- * Tokens flow directly to SuprSend, matching the native Android/iOS SDK
- * behavior.
- */
 export interface SuprSendPushProviderProps {
   children: ReactNode;
-
-  /**
-   * Automatically request permission and register the token when the
-   * user becomes authenticated. Defaults to true. Disable if you want
-   * a two-step onboarding where the user opts in later.
-   */
   autoRegister?: boolean;
-
-  /**
-   * Override the default foreground notification behavior. Return a
-   * `NotificationBehavior` (or a promise of one) describing what the OS
-   * should do when a push arrives while the app is open.
-   */
   customNotificationHandler?: CustomNotificationHandler;
-
-  /**
-   * Custom Android channel setup. Called before the permission request
-   * — Android 13+ requires channel metadata to exist for the prompt to
-   * show an accurate importance level.
-   */
   setupAndroidNotificationChannel?: () => Promise<void>;
 }
 
-// ---------------------------------------------------------------------------
-// Push hook surface
-// ---------------------------------------------------------------------------
-
-/**
- * Returned from `useSuprSendPushNotifications()`.
- */
 export interface SuprSendPushNotifications {
-  /**
-   * Run permission → token → SuprSend channel append. Resolves with the
-   * token, or null on failure / permission denial. Safe to call multiple
-   * times — idempotent on the server.
-   */
   registerPushNotification: () => Promise<string | null>;
-
-  /**
-   * Remove the current token from the user's SuprSend channels. Call on
-   * logout. Does not revoke the OS-level push permission.
-   */
   unregisterPushNotification: () => Promise<void>;
-
-  /**
-   * Subscribe to foreground push notifications. Returns an unsubscribe
-   * function — drop directly into `useEffect`.
-   */
   onPushNotificationReceived: (
     handler: NotificationReceivedHandler,
   ) => () => void;
-
-  /**
-   * Subscribe to notification taps. Returns an unsubscribe function —
-   * drop directly into `useEffect`.
-   */
   onPushNotificationTapped: (handler: NotificationTappedHandler) => () => void;
 }
-
-// ---------------------------------------------------------------------------
-// SuprSend event payloads
-// ---------------------------------------------------------------------------
 
 export interface RegisterTokenInput {
   provider: NativeTokenProvider;
@@ -191,11 +133,7 @@ export type PushChannelPayload =
   | IosPushChannelPayload
   | AndroidPushChannelPayload;
 
-/**
- * Minimal shape returned by `registerTokenWithSuprSend`. Intentionally
- * redeclared here (rather than imported from web-sdk) so this package
- * stays decoupled from web-sdk internal enums and version drift.
- */
+// Redeclared locally to keep this package decoupled from web-sdk internals.
 export interface PushEventApiResponse {
   status: "success" | "error";
   body?: unknown;
@@ -203,19 +141,11 @@ export interface PushEventApiResponse {
   error?: { type?: string; message?: string };
 }
 
-// ---------------------------------------------------------------------------
-// Internal storage
-// ---------------------------------------------------------------------------
-
 export interface CachedToken {
+  distinctId: string;
   token: string;
-  provider: NativeTokenProvider;
   deviceId: string;
 }
-
-// ---------------------------------------------------------------------------
-// Internal context
-// ---------------------------------------------------------------------------
 
 export interface SuprSendPushContextValue {
   register: (options?: { force?: boolean }) => Promise<string | null>;

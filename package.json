@@ -1,5 +1,5 @@
 {
-  "name": "@suprsend/expo",
+  "name": "@suprsend/expo-sdk",
   "version": "0.1.0",
   "description": "SuprSend SDK for Expo / React Native — inbox feed + native FCM/APNs push notifications",
   "author": "SuprSend Developers",

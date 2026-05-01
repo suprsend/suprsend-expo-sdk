@@ -1,6 +1,3 @@
-// All events sent to SuprSend live here: push-token register/unregister and
-// notification engagement tracking.
-
 import type { SuprSend } from "@suprsend/react-core";
 
 import type {
@@ -29,10 +26,7 @@ function buildChannelPayload(input: RegisterTokenInput): PushChannelPayload {
   };
 }
 
-/**
- * Append the token to the user's channels. Idempotent on the server —
- * the same token+device_id pair will be upserted, not duplicated.
- */
+// Idempotent on the server — same token+device_id is upserted, not duplicated.
 export async function registerTokenWithSuprSend(
   client: SuprSend,
   input: RegisterTokenInput,
@@ -58,10 +52,6 @@ export async function registerTokenWithSuprSend(
   }) as Promise<PushEventApiResponse>;
 }
 
-/**
- * Remove a token from the user's channels. Call this on logout, or
- * when the device token rotates and the old one should be cleaned up.
- */
 export async function unregisterTokenWithSuprSend(
   client: SuprSend,
   input: RegisterTokenInput,
@@ -94,9 +84,11 @@ export async function trackEngagementSafe(
   try {
     if (!isSuprSendNotification(notification)) return;
     const nId = getSuprSendNotificationId(notification);
-    await client.track(event, {
-      notification_id: nId,
-      channel: "push",
+    await client.eventApi({
+      event,
+      $insert_id: uuidv4(),
+      $time: Date.now(),
+      properties: { id: nId },
     });
   } catch (err) {
     // Non-fatal — analytics must not break notification handling.

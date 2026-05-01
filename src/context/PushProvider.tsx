@@ -86,11 +86,11 @@ export const SuprSendPushProvider: React.FC<SuprSendPushProviderProps> = ({
         const distinctId = String(client.distinctId);
 
         if (!force) {
-          const cached = await getLastRegisteredToken(distinctId);
+          const cached = await getLastRegisteredToken();
           if (
             cached &&
+            cached.distinctId === distinctId &&
             cached.token === result.token &&
-            cached.provider === result.provider &&
             cached.deviceId === persistedDeviceId
           ) {
             setToken(result.token);
@@ -113,9 +113,9 @@ export const SuprSendPushProvider: React.FC<SuprSendPushProviderProps> = ({
           return null;
         }
 
-        await saveLastRegisteredToken(distinctId, {
+        await saveLastRegisteredToken({
+          distinctId,
           token: result.token,
-          provider: result.provider,
           deviceId: persistedDeviceId,
         });
 
@@ -141,7 +141,7 @@ export const SuprSendPushProvider: React.FC<SuprSendPushProviderProps> = ({
         deviceId: persistedDeviceId,
       });
       if (resp.status !== "error") {
-        await clearLastRegisteredToken(String(client.distinctId));
+        await clearLastRegisteredToken();
       }
     } catch (err) {
       console.warn("[SuprSend] Failed to unregister push token:", err);
@@ -152,8 +152,7 @@ export const SuprSendPushProvider: React.FC<SuprSendPushProviderProps> = ({
     }
   }, [client, token, tokenProvider, deviceId]);
 
-  // Foreground behavior handler — singleton on the native side, so
-  // rebind only when the custom handler changes.
+  // Singleton on the native side — rebind only when the handler changes.
   useEffect(() => {
     const mod = getNotificationsModule();
     if (!mod) return;
@@ -168,25 +167,14 @@ export const SuprSendPushProvider: React.FC<SuprSendPushProviderProps> = ({
     });
   }, [customNotificationHandler]);
 
-  // Auto-register once the user is authenticated. Track the previous auth
-  // value so we can distinguish a login transition (unauthenticated → authenticated
-  // during this mount, must always register) from a cold-start resume (already
-  // authenticated on first render, cache-gated).
-  const prevAuthRef = useRef(authenticatedUser);
   useEffect(() => {
-    const wasAuthenticated = Boolean(prevAuthRef.current);
-    const isAuthenticated = Boolean(authenticatedUser);
-    prevAuthRef.current = authenticatedUser;
-
     if (!autoRegister) return;
-    if (!isAuthenticated) return;
-
-    const isLoginTransition = !wasAuthenticated && isAuthenticated;
+    if (!authenticatedUser) return;
 
     let cancelled = false;
     (async () => {
-      await register({ force: isLoginTransition });
       if (cancelled) return;
+      await register();
     })();
 
     return () => {
@@ -194,7 +182,6 @@ export const SuprSendPushProvider: React.FC<SuprSendPushProviderProps> = ({
     };
   }, [autoRegister, authenticatedUser, register]);
 
-  // Notification listeners — fan out to subscribed handlers.
   useEffect(() => {
     const mod = getNotificationsModule();
     if (!mod) return;

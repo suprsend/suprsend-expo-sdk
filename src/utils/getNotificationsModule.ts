@@ -1,15 +1,6 @@
-/**
- * Lazy, failure-tolerant loader for `expo-notifications`.
- *
- * Starting with Expo SDK 53, Android push support was removed from Expo Go.
- * Requiring the module eagerly throws in that environment and crashes the
- * JS bundle at parse time. We require it lazily so consumers still get a
- * usable library (feed continues to work) with a clear console warning
- * instead of a hard crash.
- */
-
 import type { ExpoNotificationsModule } from '../types';
 
+// Lazy require: eager import crashes the JS bundle on Android Expo Go (SDK 53+).
 let cached: ExpoNotificationsModule | null | undefined = undefined;
 let warned = false;
 

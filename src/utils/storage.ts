@@ -7,7 +7,7 @@ try {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   SecureStore = require("expo-secure-store");
 } catch {
-  // Fall back to in-memory below.
+  // Falls back to in-memory map below.
 }
 
 const memoryFallback = new Map<string, string>();
@@ -47,10 +47,6 @@ async function secureDelete(key: string): Promise<void> {
   memoryFallback.delete(key);
 }
 
-// ---------------------------------------------------------------------------
-// Device ID — stable per install, generated on first use
-// ---------------------------------------------------------------------------
-
 const DEVICE_ID_KEY = "suprsend_expo_device_id";
 
 export async function getPersistedDeviceId(): Promise<string> {
@@ -65,20 +61,10 @@ export async function clearPersistedDeviceId(): Promise<void> {
   await secureDelete(DEVICE_ID_KEY);
 }
 
-// ---------------------------------------------------------------------------
-// Last registered push token — keyed per user so logins don't collide
-// ---------------------------------------------------------------------------
+const TOKEN_KEY = "suprsend_expo_last_token";
 
-const TOKEN_KEY_PREFIX = "suprsend_expo_last_token_";
-
-function tokenKey(distinctId: string): string {
-  return `${TOKEN_KEY_PREFIX}${distinctId}`;
-}
-
-export async function getLastRegisteredToken(
-  distinctId: string,
-): Promise<CachedToken | null> {
-  const raw = await secureGet(tokenKey(distinctId));
+export async function getLastRegisteredToken(): Promise<CachedToken | null> {
+  const raw = await secureGet(TOKEN_KEY);
   if (!raw) return null;
   try {
     return JSON.parse(raw) as CachedToken;
@@ -88,14 +74,27 @@ export async function getLastRegisteredToken(
 }
 
 export async function saveLastRegisteredToken(
-  distinctId: string,
   entry: CachedToken,
 ): Promise<void> {
-  await secureSet(tokenKey(distinctId), JSON.stringify(entry));
+  await secureSet(TOKEN_KEY, JSON.stringify(entry));
 }
 
-export async function clearLastRegisteredToken(
+export async function clearLastRegisteredToken(): Promise<void> {
+  await secureDelete(TOKEN_KEY);
+}
+
+const DISTINCT_ID_KEY = "suprsend_expo_last_distinct_id";
+
+export async function getLastAuthenticatedDistinctId(): Promise<string | null> {
+  return secureGet(DISTINCT_ID_KEY);
+}
+
+export async function saveLastAuthenticatedDistinctId(
   distinctId: string,
 ): Promise<void> {
-  await secureDelete(tokenKey(distinctId));
+  await secureSet(DISTINCT_ID_KEY, distinctId);
+}
+
+export async function clearLastAuthenticatedDistinctId(): Promise<void> {
+  await secureDelete(DISTINCT_ID_KEY);
 }

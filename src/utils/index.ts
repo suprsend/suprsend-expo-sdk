@@ -13,10 +13,6 @@ export * from "./getNotificationsModule";
 export * from "./storage";
 export * from "./ssEvents";
 
-// ---------------------------------------------------------------------------
-// uuid
-// ---------------------------------------------------------------------------
-
 export function uuidv4(): string {
   const bytes = new Uint8Array(16);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -42,13 +38,6 @@ export function uuidv4(): string {
   );
 }
 
-// ---------------------------------------------------------------------------
-// push utils
-// ---------------------------------------------------------------------------
-
-/**
- * Default foreground notification behavior. Consumers can override via `customNotificationHandler`.
- */
 export const DEFAULT_NOTIFICATION_BEHAVIOR: NotificationBehavior = {
   shouldShowAlert: true,
   shouldPlaySound: true,
@@ -82,11 +71,6 @@ export async function getNativeDevicePushToken(): Promise<NativePushToken | null
   }
 }
 
-/**
- * Default Android channel. Android 8+ requires a channel to exist before
- * notifications can be shown, and Android 13+ uses channel importance
- * alongside the POST_NOTIFICATIONS permission prompt.
- */
 export async function setupDefaultAndroidChannel(): Promise<void> {
   const NotificationsModule = getNotificationsModule();
   if (!NotificationsModule) return;
@@ -104,8 +88,7 @@ export async function registerForPushNotifications(
 ): Promise<NativePushToken | null> {
   const { setupAndroidChannel = setupDefaultAndroidChannel } = options;
 
-  // Android needs a channel to exist before the system will show the
-  // permission prompt on Android 13+, so do this first.
+  // Android 13+ requires a channel before the permission prompt will show.
   if (Platform.OS === "android") {
     await setupAndroidChannel();
   }
