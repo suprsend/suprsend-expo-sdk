@@ -62,6 +62,7 @@ export interface ExpoNotificationsModule {
   addNotificationResponseReceivedListener: (
     listener: NotificationTappedHandler,
   ) => { remove: () => void };
+  getLastNotificationResponseAsync: () => Promise<NotificationResponse | null>;
   setNotificationChannelAsync: (
     channelId: string,
     channel: Record<string, unknown>,
@@ -121,6 +122,7 @@ export interface IosPushChannelPayload {
   $iospush: string;
   $id_provider: "apns";
   $device_id: string;
+  bundle_id?: string;
 }
 
 export interface AndroidPushChannelPayload {

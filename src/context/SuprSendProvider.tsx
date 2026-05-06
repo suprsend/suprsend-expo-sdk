@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   SuprSendProvider as CoreSuprSendProvider,
   useAuthenticateUser,
@@ -6,6 +6,7 @@ import {
 } from "@suprsend/react-core";
 
 import {
+  buildDefaultClientUserAgent,
   getLastAuthenticatedDistinctId,
   saveLastAuthenticatedDistinctId,
 } from "../utils";
@@ -25,6 +26,7 @@ function PersistDistinctId(): null {
 export const SuprSendExpoProvider: React.FC<SuprSendProviderProps> = ({
   distinctId,
   children,
+  clientUserAgent,
   ...rest
 }) => {
   const [storedDistinctId, setStoredDistinctId] = useState<
@@ -48,11 +50,17 @@ export const SuprSendExpoProvider: React.FC<SuprSendProviderProps> = ({
   const createUser =
     storageLoaded && passed !== null && storedDistinctId !== passed;
 
+  const mergedClientUserAgent = useMemo(
+    () => ({ ...buildDefaultClientUserAgent(), ...(clientUserAgent ?? {}) }),
+    [clientUserAgent],
+  );
+
   return (
     <CoreSuprSendProvider
       {...rest}
       distinctId={storageLoaded ? distinctId : undefined}
       createUser={createUser}
+      clientUserAgent={mergedClientUserAgent}
     >
       <PersistDistinctId />
       {children}

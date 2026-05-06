@@ -1,22 +1,28 @@
 import type { SuprSend } from "@suprsend/react-core";
 
 import type {
+  IosPushChannelPayload,
   Notification,
   PushChannelPayload,
   PushEventApiResponse,
   RegisterTokenInput,
 } from "../types";
 import { getSuprSendNotificationId, isSuprSendNotification, uuidv4 } from ".";
+import * as Application from "expo-application";
 
 function buildChannelPayload(input: RegisterTokenInput): PushChannelPayload {
   const { provider, token, deviceId } = input;
 
   if (provider === "apns") {
-    return {
+    const payload: IosPushChannelPayload = {
       $iospush: token,
       $id_provider: "apns",
       $device_id: deviceId,
     };
+    if (Application.applicationId) {
+      payload.bundle_id = Application.applicationId;
+    }
+    return payload;
   }
 
   return {
@@ -84,14 +90,31 @@ export async function trackEngagementSafe(
   try {
     if (!isSuprSendNotification(notification)) return;
     const nId = getSuprSendNotificationId(notification);
-    await client.eventApi({
+
+    const { host, publicApiKey } = client;
+    if (!host || !publicApiKey) return;
+
+    const body: Record<string, unknown> = {
       event,
       $insert_id: uuidv4(),
       $time: Date.now(),
       properties: { id: nId },
+    };
+
+    const resp = await fetch(`${host}/v2/event`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: publicApiKey,
+      },
+      body: JSON.stringify(body),
     });
+    if (!resp.ok) {
+      console.warn(
+        `[SuprSend] Engagement tracking failed: HTTP ${resp.status}`,
+      );
+    }
   } catch (err) {
-    // Non-fatal — analytics must not break notification handling.
     console.warn("[SuprSend] Engagement tracking failed:", err);
   }
 }

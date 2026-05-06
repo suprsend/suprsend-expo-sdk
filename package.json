@@ -36,12 +36,12 @@
     "expo": "*",
     "expo-notifications": "*",
     "expo-secure-store": "*",
+    "expo-application": "*",
     "react": ">=16.8.0",
     "react-native": "*"
   },
   "dependencies": {
-    "@suprsend/react-core": ">=1.0.0",
-    "@suprsend/web-sdk": ">=4.0.0"
+    "@suprsend/react-core": ">=1.0.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
@@ -49,6 +49,7 @@
     "expo": "*",
     "expo-notifications": "*",
     "expo-secure-store": "*",
+    "expo-application": "*",
     "react": ">=16.8.0",
     "react-native": "*",
     "rimraf": "^6.0.1",

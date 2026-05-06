@@ -9,6 +9,7 @@ import type {
 } from "../types";
 import { getNotificationsModule } from "./getNotificationsModule";
 
+export * from "./clientUserAgent";
 export * from "./getNotificationsModule";
 export * from "./storage";
 export * from "./ssEvents";

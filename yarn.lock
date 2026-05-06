@@ -1262,7 +1262,7 @@
   dependencies:
     "@suprsend/web-sdk" "^4.1.1"
 
-"@suprsend/web-sdk@>=4.0.0", "@suprsend/web-sdk@^4.1.1":
+"@suprsend/web-sdk@^4.1.1":
   version "4.1.1"
   resolved "https://registry.yarnpkg.com/@suprsend/web-sdk/-/web-sdk-4.1.1.tgz#f791e212893d151a3824fcbc708b722a8fede186"
   integrity sha512-zsc62Qn1qZf0OhqJ57m3W6EVUECaVY4NHz+jEBz+SK/DaaNExge9yei4NdMUKA7d8bK35tNKaYAbQXDjwBdgLQ==
@@ -1967,7 +1967,7 @@ event-target-shim@^5.0.0:
   resolved "https://registry.yarnpkg.com/event-target-shim/-/event-target-shim-5.0.1.tgz#5d4d3ebdf9583d63a5333ce2deb7480ab2b05789"
   integrity sha512-i/2XbnSz/uxRCU6+NdVJgKWDTM427+MqYbkQzD321DuCQJUqOuJKIA0IM2+W2xtYHdKOmZ4dR6fExsd4SXL+WQ==
 
-expo-application@~55.0.14:
+expo-application@*, expo-application@~55.0.14:
   version "55.0.14"
   resolved "https://registry.yarnpkg.com/expo-application/-/expo-application-55.0.14.tgz#f746896c535aa512e0b3cb50efffa02bc05a7a6d"
   integrity sha512-NgqDIt3eCf4aVLp1L6AcEanCYoyJeuBsGrgGSzOIvxAsOvp5X3SYKW3ROgpKUnLQEKMWlzwETpjsUGszcqkk8g==
