@@ -188,12 +188,6 @@ export const SuprSendPushProvider: React.FC<SuprSendPushProviderProps> = ({
     if (!mod) return;
 
     const received = mod.addNotificationReceivedListener((notification) => {
-      if (isSuprSendNotification(notification)) {
-        console.log(
-          "[SuprSend] notification delivered:",
-          JSON.stringify(notification),
-        );
-      }
       trackEngagementSafe(client, notification, "$notification_delivered");
       receivedListeners.current.forEach((handler) => {
         try {
@@ -217,12 +211,6 @@ export const SuprSendPushProvider: React.FC<SuprSendPushProviderProps> = ({
       if (id) {
         if (handledResponseIds.has(id)) return;
         handledResponseIds.add(id);
-      }
-      if (isSuprSendNotification(response.notification)) {
-        console.log(
-          "[SuprSend] notification clicked:",
-          JSON.stringify({ source, response }),
-        );
       }
       trackEngagementSafe(
         client,
