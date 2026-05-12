@@ -22,6 +22,7 @@ import {
   getLastRegisteredToken,
   getNotificationsModule,
   getPersistedDeviceId,
+  isSuprSendNotification,
   registerForPushNotifications,
   registerTokenWithSuprSend,
   saveLastRegisteredToken,
@@ -197,7 +198,20 @@ export const SuprSendPushProvider: React.FC<SuprSendPushProviderProps> = ({
       });
     });
 
-    const tapped = mod.addNotificationResponseReceivedListener((response) => {
+    const handledResponseIds = new Set<string>();
+
+    const handleTapped = (
+      response: Awaited<
+        ReturnType<typeof mod.getLastNotificationResponseAsync>
+      >,
+      source: "cold-start" | "live",
+    ) => {
+      if (!response) return;
+      const id = response.notification?.request?.identifier;
+      if (id) {
+        if (handledResponseIds.has(id)) return;
+        handledResponseIds.add(id);
+      }
       trackEngagementSafe(
         client,
         response.notification,
@@ -210,6 +224,22 @@ export const SuprSendPushProvider: React.FC<SuprSendPushProviderProps> = ({
           console.error("[SuprSend] notification-tapped handler threw:", err);
         }
       });
+    };
+
+    // Cold start: app was killed and launched by tapping a notification.
+    // The response fired before this listener could be registered, so we
+    // retrieve it explicitly. Dedup with the live listener via id.
+    mod.getLastNotificationResponseAsync().then(
+      (response) => handleTapped(response, "cold-start"),
+      (err) =>
+        console.error(
+          "[SuprSend] getLastNotificationResponseAsync failed:",
+          err,
+        ),
+    );
+
+    const tapped = mod.addNotificationResponseReceivedListener((response) => {
+      handleTapped(response, "live");
     });
 
     return () => {

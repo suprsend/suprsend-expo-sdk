@@ -9,6 +9,7 @@ import type {
 } from "../types";
 import { getNotificationsModule } from "./getNotificationsModule";
 
+export * from "./clientUserAgent";
 export * from "./getNotificationsModule";
 export * from "./storage";
 export * from "./ssEvents";
@@ -108,15 +109,46 @@ export async function registerForPushNotifications(
 export function getSuprSendNotificationId(
   notification: Notification,
 ): string | undefined {
-  const data = notification.request.content.data;
-  if (!data) return undefined;
+  if (Platform.OS === "ios") {
+    const trigger = notification.request.trigger as
+      | { payload?: Record<string, unknown> }
+      | undefined;
+    const data = trigger?.payload;
+    if (!data) return undefined;
+    const id = data["nid"];
+    return typeof id === "string" ? id : undefined;
+  }
 
-  return (data["n_id"] as string) ?? (data["id"] as string) ?? undefined;
+  if (Platform.OS === "android") {
+    const data = notification.request.content.data;
+    if (!data) return undefined;
+    const raw = data["supr_send_n_pl"];
+    if (!raw) return undefined;
+    try {
+      const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+      const id = parsed?.id;
+      return typeof id === "string" ? id : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  return undefined;
 }
 
 export function isSuprSendNotification(notification: Notification): boolean {
-  const data = notification.request.content.data;
-  if (!data) return false;
-
-  return Boolean(data["n_id"] ?? data["ss_request_id"] ?? data["$ss"]);
+  if (Platform.OS === "android") {
+    const data = notification.request.content.data;
+    if (!data) return false;
+    return !!data?.supr_send_n_pl;
+  }
+  if (Platform.OS === "ios") {
+    const trigger = notification.request.trigger as
+      | { payload?: Record<string, unknown> }
+      | undefined;
+    const data = trigger?.payload;
+    if (!data) return false;
+    return data.via_suprsend === true;
+  }
+  return false;
 }
