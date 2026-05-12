@@ -20,7 +20,7 @@ function buildChannelPayload(input: RegisterTokenInput): PushChannelPayload {
       $device_id: deviceId,
     };
     if (Application.applicationId) {
-      payload.bundle_id = Application.applicationId;
+      payload["$bundle_id"] = Application.applicationId;
     }
     return payload;
   }

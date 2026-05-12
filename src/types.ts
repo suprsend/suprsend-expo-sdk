@@ -122,7 +122,7 @@ export interface IosPushChannelPayload {
   $iospush: string;
   $id_provider: "apns";
   $device_id: string;
-  bundle_id?: string;
+  $bundle_id?: string;
 }
 
 export interface AndroidPushChannelPayload {
