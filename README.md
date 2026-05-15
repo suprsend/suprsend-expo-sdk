@@ -9,7 +9,7 @@ npx expo install @suprsend/expo-sdk \
   expo-notifications expo-secure-store expo-application
 ```
 
-## Authentication
+## SuprSendExpoProvider
 
 `SuprSendExpoProvider` identifies the current user and is required by both the feed and push notification providers. Wrap your app (or the authenticated portion of it) with it once:
 
@@ -29,21 +29,34 @@ export default function App() {
 }
 ```
 
+```ts
+interface SuprSendExpoProviderProps {
+  publicApiKey: string;
+  distinctId?: unknown;
+  userToken?: string; // jwt token needed when enhanced security mode is enabled
+  host?: string; // custom host url
+  refreshUserToken?: (
+    oldUserToken: string,
+    tokenPayload: Dictionary,
+  ) => Promise<string>; // called after current user token expiry, call your BE api and return new user token
+}
+```
+
+See [client authentication](https://docs.suprsend.com/docs/client-authentication) for how to generate `userToken` on your backend.
+
 Passing `null` (or `undefined`) for `distinctId` after a user was previously identified resets the client and clears the authenticated user — use this on logout.
 
 Inside this provider you can mount `SuprSendFeedProvider` (for the inbox feed) and/or `SuprSendPushProvider` (for push notifications) — each is independent, so use whichever your app needs.
 
----
+## useSuprSendClient
+
+This hook contains SuprSend client instance and has all the methods like, preferences, user methods etc. Read more here: https://github.com/suprsend/suprsend-react-core?tab=readme-ov-file#usesuprsendclient
 
 # Push notifications
 
 Native FCM + APNs push delivery via `expo-notifications`.
 
-## Configure
-
 For platform-specific setup (APNs credentials and entitlement on iOS, `google-services.json` and FCM credentials on Android), see [**PUSH_SETUP.md**](./PUSH_SETUP.md).
-
-## Basic usage
 
 ```tsx
 import { SuprSendExpoProvider, SuprSendPushProvider } from "@suprsend/expo-sdk";
@@ -61,7 +74,7 @@ export default function App() {
 
 `SuprSendPushProvider` waits for the user to be identified, then requests permission, obtains the native FCM/APNs token, and registers it with SuprSend.
 
-## Handling taps and foreground notifications
+### Handling taps and foreground notifications
 
 `useSuprSendPushNotifications` returns `onPushNotificationReceived` / `onPushNotificationTapped` subscribers. Each takes a handler and returns an unsubscribe function — drop them straight into `useEffect`.
 
@@ -93,11 +106,11 @@ function PushListeners() {
 }
 ```
 
-## Unregister push
+### Unregister push
 
 Call `unregisterPushNotification()` to remove the push token from the user in SuprSend. Usually called just before logout.
 
-## Manual registration
+### Manual registration
 
 Disable auto-registration and call `registerPushNotification()` yourself — e.g. after an onboarding screen:
 
@@ -119,7 +132,7 @@ function EnableNotificationsButton() {
 }
 ```
 
-## Push API reference
+### Push API reference
 
 ```ts
 interface SuprSendPushProviderProps {
@@ -145,8 +158,6 @@ useSuprSendPushNotifications(): {
 
 Headless in-app notification feed, re-exported from [`@suprsend/react-core`](https://github.com/suprsend/suprsend-react-core). Render with React Native primitives.
 
-## Basic usage
-
 Mount `SuprSendFeedProvider` inside `SuprSendExpoProvider`:
 
 ```tsx
@@ -163,8 +174,6 @@ export default function App() {
 }
 ```
 
-## Reading the feed
-
 ```tsx
 import { useFeedData, useFeedClient } from "@suprsend/expo-sdk";
 import { FlatList, Text, Pressable } from "react-native";
@@ -172,6 +181,7 @@ import { FlatList, Text, Pressable } from "react-native";
 function Inbox() {
   const feedData = useFeedData();
   const feedClient = useFeedClient();
+  const { refresh } = useFeed(); // used to refresh inbox instance like pull to refresh etc
 
   return (
     <FlatList
@@ -187,4 +197,12 @@ function Inbox() {
 }
 ```
 
-For the full feed API (pagination, filters, mark-as-read helpers, etc.) see the [`@suprsend/react-core` docs](https://github.com/suprsend/suprsend-react-core).
+Read more about available context and hooks:
+
+- [SuprSendFeedProvider](https://docs.suprsend.com/docs/react-sdk-headless-feed#suprsendfeedprovider)
+- [useFeedClient](https://docs.suprsend.com/docs/react-sdk-headless-feed#usefeedclient)
+- [useFeedData](https://docs.suprsend.com/docs/react-sdk-headless-feed#usefeeddata)
+
+# Preferences
+
+Headless hooks for reading and updating a user's notification preferences, re-exported from `@suprsend/react-core`. The API is identical — follow the [React preferences guide](https://docs.suprsend.com/docs/preference-react-sdk) to wire it up in Expo.

@@ -115,6 +115,7 @@ export function getSuprSendNotificationId(
       | undefined;
     const data = trigger?.payload;
     if (!data) return undefined;
+
     const id = data["nid"];
     return typeof id === "string" ? id : undefined;
   }
@@ -122,15 +123,9 @@ export function getSuprSendNotificationId(
   if (Platform.OS === "android") {
     const data = notification.request.content.data;
     if (!data) return undefined;
-    const raw = data["supr_send_n_pl"];
-    if (!raw) return undefined;
-    try {
-      const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
-      const id = parsed?.id;
-      return typeof id === "string" ? id : undefined;
-    } catch {
-      return undefined;
-    }
+
+    const id = data["nid"];
+    return typeof id === "string" ? id : undefined;
   }
 
   return undefined;
@@ -140,7 +135,7 @@ export function isSuprSendNotification(notification: Notification): boolean {
   if (Platform.OS === "android") {
     const data = notification.request.content.data;
     if (!data) return false;
-    return !!data?.supr_send_n_pl;
+    return data?.via_suprsend === "true";
   }
   if (Platform.OS === "ios") {
     const trigger = notification.request.trigger as
