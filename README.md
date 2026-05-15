@@ -203,6 +203,10 @@ Read more about available context and hooks:
 - [useFeedClient](https://docs.suprsend.com/docs/react-sdk-headless-feed#usefeedclient)
 - [useFeedData](https://docs.suprsend.com/docs/react-sdk-headless-feed#usefeeddata)
 
+See a full example: [InboxScreen.tsx](https://github.com/suprsend/expo-example/blob/main/screens/InboxScreen.tsx).
+
 # Preferences
 
 Headless hooks for reading and updating a user's notification preferences, re-exported from `@suprsend/react-core`. The API is identical — follow the [React preferences guide](https://docs.suprsend.com/docs/preference-react-sdk) to wire it up in Expo.
+
+See a full example: [PreferenceScreen.tsx](https://github.com/suprsend/expo-example/blob/main/screens/PreferenceScreen.tsx).
