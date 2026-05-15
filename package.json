@@ -1,7 +1,7 @@
 {
   "name": "@suprsend/expo-sdk",
-  "version": "0.1.0",
-  "description": "SuprSend SDK for Expo / React Native — inbox feed + native FCM/APNs push notifications",
+  "version": "0.0.1",
+  "description": "The expo library for using SuprSend features like inbox, preferences etc",
   "author": "SuprSend Developers",
   "license": "MIT",
   "main": "dist/cjs/index.js",
@@ -22,6 +22,11 @@
     "src",
     "README.md"
   ],
+  "keywords": [
+    "notifications",
+    "suprsend",
+    "expo"
+  ],
   "scripts": {
     "clean": "rimraf dist",
     "dev": "tsc --noEmit --watch",
@@ -32,24 +37,31 @@
     "type:check": "tsc --noEmit",
     "lint": "eslint . --ext ts,tsx"
   },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/suprsend/suprsend-expo-sdk.git"
+  },
   "peerDependencies": {
     "expo": "*",
+    "expo-application": "*",
     "expo-notifications": "*",
     "expo-secure-store": "*",
-    "expo-application": "*",
     "react": ">=16.8.0",
     "react-native": "*"
   },
   "dependencies": {
-    "@suprsend/react-core": ">=1.0.0"
+    "@suprsend/react-core": "^1.1.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
     "@types/react-native": "^0.73.0",
     "expo": "*",
+    "expo-application": "*",
     "expo-notifications": "*",
     "expo-secure-store": "*",
-    "expo-application": "*",
     "react": ">=16.8.0",
     "react-native": "*",
     "rimraf": "^6.0.1",

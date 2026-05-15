@@ -47,6 +47,8 @@ export const SuprSendPushProvider: React.FC<SuprSendPushProviderProps> = ({
 
   const receivedListeners = useRef<Set<NotificationReceivedHandler>>(new Set());
   const tappedListeners = useRef<Set<NotificationTappedHandler>>(new Set());
+  const handledResponseIdsRef = useRef<Set<string>>(new Set());
+  const coldStartConsumedRef = useRef(false);
 
   const subscribeReceived = useCallback((fn: NotificationReceivedHandler) => {
     receivedListeners.current.add(fn);
@@ -198,19 +200,16 @@ export const SuprSendPushProvider: React.FC<SuprSendPushProviderProps> = ({
       });
     });
 
-    const handledResponseIds = new Set<string>();
-
     const handleTapped = (
       response: Awaited<
         ReturnType<typeof mod.getLastNotificationResponseAsync>
       >,
-      source: "cold-start" | "live",
     ) => {
       if (!response) return;
       const id = response.notification?.request?.identifier;
       if (id) {
-        if (handledResponseIds.has(id)) return;
-        handledResponseIds.add(id);
+        if (handledResponseIdsRef.current.has(id)) return;
+        handledResponseIdsRef.current.add(id);
       }
       trackEngagementSafe(
         client,
@@ -228,18 +227,24 @@ export const SuprSendPushProvider: React.FC<SuprSendPushProviderProps> = ({
 
     // Cold start: app was killed and launched by tapping a notification.
     // The response fired before this listener could be registered, so we
-    // retrieve it explicitly. Dedup with the live listener via id.
-    mod.getLastNotificationResponseAsync().then(
-      (response) => handleTapped(response, "cold-start"),
-      (err) =>
-        console.error(
-          "[SuprSend] getLastNotificationResponseAsync failed:",
-          err,
-        ),
-    );
+    // retrieve it explicitly. Only consume it once per process — otherwise
+    // re-runs of this effect (e.g. when `client` is replaced on login/logout)
+    // would re-deliver the same OS-cached response and trigger duplicate
+    // navigation in consumer apps.
+    if (!coldStartConsumedRef.current) {
+      coldStartConsumedRef.current = true;
+      mod.getLastNotificationResponseAsync().then(
+        (response) => handleTapped(response),
+        (err) =>
+          console.error(
+            "[SuprSend] getLastNotificationResponseAsync failed:",
+            err,
+          ),
+      );
+    }
 
     const tapped = mod.addNotificationResponseReceivedListener((response) => {
-      handleTapped(response, "live");
+      handleTapped(response);
     });
 
     return () => {
