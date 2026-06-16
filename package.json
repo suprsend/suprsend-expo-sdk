@@ -1,6 +1,6 @@
 {
   "name": "@suprsend/expo-sdk",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "The expo library for using SuprSend features like inbox, preferences etc",
   "author": "SuprSend Developers",
   "license": "MIT",
@@ -53,7 +53,7 @@
     "react-native": "*"
   },
   "dependencies": {
-    "@suprsend/react-core": "^1.2.1"
+    "@suprsend/react-core": "^1.2.2"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",

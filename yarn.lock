@@ -1255,10 +1255,10 @@
   resolved "https://registry.yarnpkg.com/@socket.io/component-emitter/-/component-emitter-3.1.2.tgz#821f8442f4175d8f0467b9daf26e3a18e2d02af2"
   integrity sha512-9BCxFwvbGg/RsZK9tjXd8s4UcwR0MWeFQ1XEKIQVVvAGJyINdrqKMcTRyLoK8Rse1GjzLV9cwjWV1olXRWEXVA==
 
-"@suprsend/react-core@^1.2.1":
-  version "1.2.1"
-  resolved "https://registry.yarnpkg.com/@suprsend/react-core/-/react-core-1.2.1.tgz#971730d9b4eccd0181e9eae99ade346db31d7ddd"
-  integrity sha512-4BKTYRaCvPw3u2UY5cxGIj1XxfY5UoSHfJT0tlxyrd0206DDDuAV0ulbcicUeYsD4SwqgEgDTPyyu3cigd4HTQ==
+"@suprsend/react-core@^1.2.2":
+  version "1.2.2"
+  resolved "https://registry.yarnpkg.com/@suprsend/react-core/-/react-core-1.2.2.tgz#4538837f994ff6de8e3913e7d5815cdc6d506e28"
+  integrity sha512-EVtWjikiHnO/X2FO19TXe8jrRD6OW5lhrZoJUz8Gt4sC3ZeFAG+zaxmc8yVWi2hZSS9ZjiQ14Y3jFf5U69XxzA==
   dependencies:
     "@suprsend/web-sdk" "^4.3.1"
 
