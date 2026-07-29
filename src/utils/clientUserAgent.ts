@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 
-import pkg from "../../package.json";
+import { name, version } from "../../package.json";
 
 export interface ClientUserAgent {
   sdk: string;
@@ -27,8 +27,8 @@ function getDeviceModel(): string {
 
 export function buildDefaultClientUserAgent(): ClientUserAgent {
   return {
-    sdk: pkg.name,
-    sdk_version: pkg.version,
+    sdk: name,
+    sdk_version: version,
     lang: "javascript",
     platform: "react-native",
     environment: "",
