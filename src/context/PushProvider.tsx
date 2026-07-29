@@ -22,7 +22,6 @@ import {
   getLastRegisteredToken,
   getNotificationsModule,
   getPersistedDeviceId,
-  isSuprSendNotification,
   registerForPushNotifications,
   registerTokenWithSuprSend,
   saveLastRegisteredToken,
