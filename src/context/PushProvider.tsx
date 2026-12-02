@@ -86,6 +86,7 @@ export const SuprSendPushProvider: React.FC<SuprSendPushProviderProps> = ({
         }
 
         const distinctId = String(client.distinctId);
+        const tenantId = client.tenantId ?? null;
 
         if (!force) {
           const cached = await getLastRegisteredToken();
@@ -93,7 +94,8 @@ export const SuprSendPushProvider: React.FC<SuprSendPushProviderProps> = ({
             cached &&
             cached.distinctId === distinctId &&
             cached.token === result.token &&
-            cached.deviceId === persistedDeviceId
+            cached.deviceId === persistedDeviceId &&
+            (cached.tenantId ?? null) === tenantId
           ) {
             setToken(result.token);
             setTokenProvider(result.provider);
@@ -119,6 +121,8 @@ export const SuprSendPushProvider: React.FC<SuprSendPushProviderProps> = ({
           distinctId,
           token: result.token,
           deviceId: persistedDeviceId,
+          tenantId,
+          provider: result.provider,
         });
 
         setToken(result.token);
