@@ -11,6 +11,9 @@ const LOCATION_PERMISSIONS: LocationPermission[] = [
   "always",
   "while_using",
   "denied",
+  "restricted",
+  "prompt",
+  "unknown",
 ];
 
 function isFiniteNumber(value: unknown): value is number {
@@ -69,7 +72,7 @@ export async function setUserLocation(
 
   if (permission !== undefined && !LOCATION_PERMISSIONS.includes(permission)) {
     return validationError(
-      "permission must be one of 'always', 'while_using' or 'denied'",
+      "permission must be one of 'always', 'while_using', 'denied', 'restricted', 'prompt' or 'unknown'",
     );
   }
 
