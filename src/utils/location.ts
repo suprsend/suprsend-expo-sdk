@@ -91,11 +91,13 @@ export async function setUserLocation(
   }
 
   const distinctId = encodeURIComponent(String(client.distinctId));
-  const tenantId = encodeURIComponent(client.tenantId || "default");
+  // tenant_id goes in the query string, and only when a tenant is set
+  const tenantId = client.tenantId;
+  const query = tenantId ? `?tenant_id=${encodeURIComponent(tenantId)}` : "";
 
   return client.client().request({
     type: "post",
-    url: `${client.host}/v1/user/${distinctId}/tenant/${tenantId}/location`,
+    url: `${client.host}/v1/user/${distinctId}/location${query}`,
     payload,
   }) as Promise<SuprSendApiResponse>;
 }
