@@ -255,7 +255,9 @@ function LocationTracker() {
         lng: position.coords.longitude,
         accuracy_m: position.coords.accuracy ?? 0,
         recorded_at: new Date(position.timestamp).toISOString(),
-        permission: background.status === "granted" ? "always" : "while_using",
+        permission: background.status,
+        // Android: "fine" or "coarse". On iOS, pass the value your app reads.
+        precision: foreground.android?.accuracy,
       });
 
       if (response.status === "error") {
@@ -270,7 +272,7 @@ function LocationTracker() {
 
 Call `setLocation` only after the user is identified (`authenticatedUser` from `useAuthenticateUser()` is set). Before that it returns a `validation_error` response without making a request.
 
-`lat` (-90 to 90), `lng` (-180 to 180) and `accuracy_m` (meters, 0 or more) are required. `recorded_at` is an ISO 8601 date string and defaults to the current time. `permission` can be `always`, `while_using`, `denied`, `restricted`, `prompt` or `unknown`. Unlike browsers, Expo can tell background (`always`) and foreground-only (`while_using`) access apart. Invalid values return a `validation_error` response without making a request.
+`lat` (-90 to 90), `lng` (-180 to 180) and `accuracy_m` (meters, 0 or more) are required. `recorded_at` is an ISO 8601 date string and defaults to the current time. `permission` can be `always`, `while_using`, `denied`, `restricted`, `prompt` or `unknown`. Unlike browsers, Expo can tell background (`always`) and foreground-only (`while_using`) access apart. `precision` is optional: the location precision the user granted (approximate or precise). It's sent as passed, so use the value the OS reports, for example `fine` / `coarse` on Android or `fullAccuracy` / `reducedAccuracy` on iOS. Invalid values return a `validation_error` response without making a request.
 
 Use `useSuprSendLocation()` in Expo rather than `useSuprSendClient().user.setLocation()`. The client method stores its device id in `localStorage`, which React Native doesn't have, so it would send a different `device_id` on every call. `useSuprSendLocation()` sends the same device id that push token registration uses.
 
@@ -285,6 +287,7 @@ interface LocationPayload {
   accuracy_m: number;
   recorded_at?: string;
   permission?: "always" | "while_using" | "denied" | "restricted" | "prompt" | "unknown"; // LocationPermission
+  precision?: string; // as reported by the OS, e.g. "fine" | "coarse"
 }
 ```
 

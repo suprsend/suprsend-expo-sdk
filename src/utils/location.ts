@@ -1,10 +1,6 @@
-import type {
-  LocationPayload,
-  LocationPermission,
-  SuprSend,
-} from "@suprsend/react-core";
+import type { LocationPermission, SuprSend } from "@suprsend/react-core";
 
-import type { SuprSendApiResponse } from "../types";
+import type { LocationPayload, SuprSendApiResponse } from "../types";
 import { uuidv4 } from ".";
 
 const LOCATION_PERMISSIONS: LocationPermission[] = [
@@ -42,7 +38,8 @@ export async function setUserLocation(
     return validationError("provided location is invalid, must be an object");
   }
 
-  const { lat, lng, accuracy_m, recorded_at, permission } = location;
+  const { lat, lng, accuracy_m, recorded_at, permission, precision } =
+    location;
 
   if (!isFiniteNumber(lat) || lat < -90 || lat > 90) {
     return validationError("lat must be a number between -90 and 90");
@@ -76,6 +73,13 @@ export async function setUserLocation(
     );
   }
 
+  if (
+    precision !== undefined &&
+    (typeof precision !== "string" || precision.trim() === "")
+  ) {
+    return validationError("precision must be a non-empty string");
+  }
+
   const payload: Record<string, unknown> = {
     lat,
     lng,
@@ -88,6 +92,10 @@ export async function setUserLocation(
 
   if (permission !== undefined) {
     payload.permission = permission;
+  }
+
+  if (precision !== undefined) {
+    payload.precision = precision;
   }
 
   const distinctId = encodeURIComponent(String(client.distinctId));

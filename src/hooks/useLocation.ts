@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
-import { useSuprSendClient, type LocationPayload } from "@suprsend/react-core";
+import { useSuprSendClient } from "@suprsend/react-core";
 
-import type { SuprSendLocation } from "../types";
+import type { LocationPayload, SuprSendLocation } from "../types";
 import { getPersistedDeviceId, setUserLocation } from "../utils";
 
 export function useSuprSendLocation(): SuprSendLocation {

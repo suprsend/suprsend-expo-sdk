@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { LocationPayload } from "@suprsend/react-core";
+import type { LocationPayload as CoreLocationPayload } from "@suprsend/react-core";
 
 export interface NotificationRequest {
   content: {
@@ -146,6 +146,13 @@ export interface SuprSendApiResponse {
 
 /** @deprecated Use `SuprSendApiResponse`. */
 export type PushEventApiResponse = SuprSendApiResponse;
+
+export interface LocationPayload extends CoreLocationPayload {
+  // Location precision the user granted, as reported by the OS, e.g.
+  // "fine" / "coarse" (Android) or "fullAccuracy" / "reducedAccuracy" (iOS).
+  // Sent as passed.
+  precision?: string;
+}
 
 export interface SuprSendLocation {
   setLocation: (location: LocationPayload) => Promise<SuprSendApiResponse>;
