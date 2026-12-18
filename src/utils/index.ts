@@ -11,8 +11,10 @@ import { getNotificationsModule } from "./getNotificationsModule";
 
 export * from "./clientUserAgent";
 export * from "./getNotificationsModule";
+export * from "./location";
 export * from "./storage";
 export * from "./ssEvents";
+export * from "./tenantPushToken";
 
 export function uuidv4(): string {
   const bytes = new Uint8Array(16);

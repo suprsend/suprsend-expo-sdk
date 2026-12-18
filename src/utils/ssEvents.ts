@@ -4,7 +4,7 @@ import type {
   IosPushChannelPayload,
   Notification,
   PushChannelPayload,
-  PushEventApiResponse,
+  SuprSendApiResponse,
   RegisterTokenInput,
 } from "../types";
 import { getSuprSendNotificationId, isSuprSendNotification, uuidv4 } from ".";
@@ -32,11 +32,26 @@ function buildChannelPayload(input: RegisterTokenInput): PushChannelPayload {
   };
 }
 
+export interface TokenTenantOptions {
+  // Tenant to attach to / detach from. Defaults to the client's active tenant.
+  tenantId?: string | null;
+}
+
+function resolveTenantId(
+  client: SuprSend,
+  options?: TokenTenantOptions,
+): string | null {
+  if (options && "tenantId" in options) return options.tenantId ?? null;
+  return client.tenantId || null;
+}
+
 // Idempotent on the server — same token+device_id is upserted, not duplicated.
+// tenant_id scopes the channel to a tenant, same as web-sdk user events.
 export async function registerTokenWithSuprSend(
   client: SuprSend,
   input: RegisterTokenInput,
-): Promise<PushEventApiResponse> {
+  options?: TokenTenantOptions,
+): Promise<SuprSendApiResponse> {
   if (!client.isIdentified()) {
     return {
       status: "error",
@@ -54,14 +69,16 @@ export async function registerTokenWithSuprSend(
     distinct_id: client.distinctId,
     $insert_id: uuidv4(),
     $time: Date.now(),
+    tenant_id: resolveTenantId(client, options),
     $append: channel,
-  }) as Promise<PushEventApiResponse>;
+  }) as Promise<SuprSendApiResponse>;
 }
 
 export async function unregisterTokenWithSuprSend(
   client: SuprSend,
   input: RegisterTokenInput,
-): Promise<PushEventApiResponse> {
+  options?: TokenTenantOptions,
+): Promise<SuprSendApiResponse> {
   if (!client.isIdentified()) {
     return {
       status: "error",
@@ -78,8 +95,9 @@ export async function unregisterTokenWithSuprSend(
     distinct_id: client.distinctId,
     $insert_id: uuidv4(),
     $time: Date.now(),
+    tenant_id: resolveTenantId(client, options),
     $remove: channel,
-  }) as Promise<PushEventApiResponse>;
+  }) as Promise<SuprSendApiResponse>;
 }
 
 export async function trackEngagementSafe(

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { LocationPayload as CoreLocationPayload } from "@suprsend/react-core";
 
 export interface NotificationRequest {
   content: {
@@ -136,17 +137,35 @@ export type PushChannelPayload =
   | AndroidPushChannelPayload;
 
 // Redeclared locally to keep this package decoupled from web-sdk internals.
-export interface PushEventApiResponse {
+export interface SuprSendApiResponse {
   status: "success" | "error";
   body?: unknown;
   statusCode?: number;
   error?: { type?: string; message?: string };
 }
 
+/** @deprecated Use `SuprSendApiResponse`. */
+export type PushEventApiResponse = SuprSendApiResponse;
+
+export interface LocationPayload extends CoreLocationPayload {
+  // Location precision the user granted, as reported by the OS, e.g.
+  // "fine" / "coarse" (Android) or "fullAccuracy" / "reducedAccuracy" (iOS).
+  // Sent as passed.
+  precision?: string;
+}
+
+export interface SuprSendLocation {
+  setLocation: (location: LocationPayload) => Promise<SuprSendApiResponse>;
+}
+
 export interface CachedToken {
   distinctId: string;
   token: string;
   deviceId: string;
+  // Absent on entries cached before tenant scoping; treated as no tenant.
+  tenantId?: string | null;
+  // Absent on older entries; derived from the platform when missing.
+  provider?: NativeTokenProvider;
 }
 
 export interface SuprSendPushContextValue {

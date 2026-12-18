@@ -70,7 +70,7 @@ Use `"development"` for Xcode and `expo run:ios` builds; switch to `"production"
 
 ### 3. Build and run app on simulator / real device
 
-> Before building, make sure your app wires up `SuprSendExpoProvider` and `SuprSendPushProvider` as described in the [Push notifications section of the README](./README.md#push-notifications).
+> Before building, make sure your app wires up `SuprSendExpoProvider` and `SuprSendPushProvider` as described in the [Push notifications section of the README](../README.md#push-notifications).
 
 ```bash
 npx expo run:ios
@@ -133,7 +133,7 @@ In the SuprSend dashboard → **Vendors** → **Android Push (FCM)**:
 
 ### 5. Build and run app on emulator / real device
 
-> Before building, make sure your app wires up `SuprSendExpoProvider` and `SuprSendPushProvider` as described in the [Push notifications section of the README](./README.md#push-notifications).
+> Before building, make sure your app wires up `SuprSendExpoProvider` and `SuprSendPushProvider` as described in the [Push notifications section of the README](../README.md#push-notifications).
 
 ```bash
 npx expo run:android
