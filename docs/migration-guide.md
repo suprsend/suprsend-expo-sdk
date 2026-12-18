@@ -4,7 +4,11 @@
 
 v1 moves to `@suprsend/react-core` 2.x (which uses `@suprsend/web-sdk` 5.x), adds tenant scoping for multi-tenant workspaces, and adds `useSuprSendLocation()`. See the [changelog](../CHANGELOG.md#100) for the full list.
 
-If your workspace doesn't use multiple tenants, your existing integration keeps working without code changes.
+If your workspace doesn't use multiple tenants and your app doesn't use Inbox, your existing integration keeps working without code changes.
+
+### Inbox
+
+Inbox (`SuprSendFeedProvider`, `useFeedClient`, `useFeedData`, `useFeed`) isn't supported in v1. If your app uses it, stay on 0.0.4 until Inbox support for Expo is released.
 
 ### Tenant scoping
 

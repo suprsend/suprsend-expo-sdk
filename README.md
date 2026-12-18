@@ -255,7 +255,8 @@ function LocationTracker() {
         lng: position.coords.longitude,
         accuracy_m: position.coords.accuracy ?? 0,
         recorded_at: new Date(position.timestamp).toISOString(),
-        permission: background.status,
+        // foreground access is granted here; "always" if background is too
+        permission: background.status === "granted" ? "always" : "while_using",
         // Android: "fine" or "coarse". On iOS, pass the value your app reads.
         precision: foreground.android?.accuracy,
       });
@@ -272,7 +273,7 @@ function LocationTracker() {
 
 Call `setLocation` only after the user is identified (`authenticatedUser` from `useAuthenticateUser()` is set). Before that it returns a `validation_error` response without making a request.
 
-`lat` (-90 to 90), `lng` (-180 to 180) and `accuracy_m` (meters, 0 or more) are required. `recorded_at` is an ISO 8601 date string and defaults to the current time. `permission` can be `always`, `while_using`, `denied`, `restricted`, `prompt` or `unknown`. Unlike browsers, Expo can tell background (`always`) and foreground-only (`while_using`) access apart. `precision` is optional: the location precision the user granted (approximate or precise). It's sent as passed, so use the value the OS reports, for example `fine` / `coarse` on Android or `fullAccuracy` / `reducedAccuracy` on iOS. Invalid values return a `validation_error` response without making a request.
+`lat` (-90 to 90), `lng` (-180 to 180) and `accuracy_m` (meters, 0 or more) are required. `recorded_at` is an ISO 8601 date string and defaults to the current time. `permission` can be `always`, `while_using`, `granted`, `denied`, `restricted`, `prompt` or `unknown`. Unlike browsers, Expo can tell background (`always`) and foreground-only (`while_using`) access apart, so prefer those over `granted`. Expo's own `undetermined` status isn't accepted; pass `prompt` for it. `precision` is optional: the location precision the user granted (approximate or precise). It's sent as passed, so use the value the OS reports, for example `fine` / `coarse` on Android or `fullAccuracy` / `reducedAccuracy` on iOS. Invalid values return a `validation_error` response without making a request.
 
 Use `useSuprSendLocation()` in Expo rather than `useSuprSendClient().user.setLocation()`. The client method stores its device id in `localStorage`, which React Native doesn't have, so it would send a different `device_id` on every call. `useSuprSendLocation()` sends the same device id that push token registration uses.
 
@@ -286,7 +287,7 @@ interface LocationPayload {
   lng: number;
   accuracy_m: number;
   recorded_at?: string;
-  permission?: "always" | "while_using" | "denied" | "restricted" | "prompt" | "unknown"; // LocationPermission
+  permission?: "always" | "while_using" | "granted" | "denied" | "restricted" | "prompt" | "unknown"; // LocationPermission
   precision?: string; // as reported by the OS, e.g. "fine" | "coarse"
 }
 ```
@@ -295,7 +296,7 @@ interface LocationPayload {
 
 # Inbox
 
-Inbox support for Expo is coming soon.
+Inbox support for Expo is coming soon. It isn't supported in v1: if your app uses the inbox feed from 0.0.x, stay on 0.0.4 until it is. See the [migration guide](docs/migration-guide.md#inbox).
 
 # Preferences
 

@@ -6,7 +6,11 @@ import {
   registerTokenWithSuprSend,
   unregisterTokenWithSuprSend,
 } from "./ssEvents";
-import { getLastRegisteredToken, saveLastRegisteredToken } from "./storage";
+import {
+  clearLastRegisteredToken,
+  getLastRegisteredToken,
+  saveLastRegisteredToken,
+} from "./storage";
 
 const SUCCESS: SuprSendApiResponse = { status: "success" };
 
@@ -54,9 +58,14 @@ export async function applyPushTokenActionOnTenantChange(
   if (added.status === "error") {
     if (action === "move") {
       // put the token back on the tenant it was moved from
-      await registerTokenWithSuprSend(client, input, {
+      const restored = await registerTokenWithSuprSend(client, input, {
         tenantId: fromTenantId,
       });
+      if (restored.status === "error") {
+        // The token is on no tenant now. Drop the cache so the next
+        // registration isn't skipped as already done.
+        await clearLastRegisteredToken();
+      }
     }
     return added;
   }

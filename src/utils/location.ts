@@ -6,6 +6,7 @@ import { uuidv4 } from ".";
 const LOCATION_PERMISSIONS: LocationPermission[] = [
   "always",
   "while_using",
+  "granted",
   "denied",
   "restricted",
   "prompt",
@@ -69,7 +70,7 @@ export async function setUserLocation(
 
   if (permission !== undefined && !LOCATION_PERMISSIONS.includes(permission)) {
     return validationError(
-      "permission must be one of 'always', 'while_using', 'denied', 'restricted', 'prompt' or 'unknown'",
+      "permission must be one of 'always', 'while_using', 'granted', 'denied', 'restricted', 'prompt' or 'unknown'",
     );
   }
 
