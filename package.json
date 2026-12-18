@@ -55,7 +55,7 @@
     "react-native": "*"
   },
   "dependencies": {
-    "@suprsend/react-core": "^1.2.2"
+    "@suprsend/react-core": "^2.6.0"
   },
   "devDependencies": {
     "@types/node": "^20",

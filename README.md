@@ -233,12 +233,16 @@ The SDK doesn't read the location itself. Get it with any library, for example [
 ```tsx
 import { useEffect } from "react";
 import * as Location from "expo-location";
-import { useSuprSendLocation } from "@suprsend/expo-sdk";
+import { useAuthenticateUser, useSuprSendLocation } from "@suprsend/expo-sdk";
 
 function LocationTracker() {
   const { setLocation } = useSuprSendLocation();
+  const { authenticatedUser } = useAuthenticateUser();
 
   useEffect(() => {
+    // wait for SuprSendExpoProvider to identify the user
+    if (!authenticatedUser) return;
+
     (async () => {
       const foreground = await Location.requestForegroundPermissionsAsync();
       if (foreground.status !== "granted") return;
@@ -258,11 +262,13 @@ function LocationTracker() {
         console.error(response.error);
       }
     })();
-  }, [setLocation]);
+  }, [authenticatedUser, setLocation]);
 
   return null;
 }
 ```
+
+Call `setLocation` only after the user is identified (`authenticatedUser` from `useAuthenticateUser()` is set). Before that it returns a `validation_error` response without making a request.
 
 `lat` (-90 to 90), `lng` (-180 to 180) and `accuracy_m` (meters, 0 or more) are required. `recorded_at` is an ISO 8601 date string and defaults to the current time. `permission` can be `always`, `while_using`, `denied`, `restricted`, `prompt` or `unknown`. Unlike browsers, Expo can tell background (`always`) and foreground-only (`while_using`) access apart. Invalid values return a `validation_error` response without making a request.
 
